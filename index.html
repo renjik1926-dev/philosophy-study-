@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester review game</title>
+<meta name="claude:search" content="A quiz-show review game covering Mill's On Liberty, Plato's Republic, Aristotle's Nicomachean Ethics, Boethius' Consolation of Philosophy, Aquinas on law and justice and ethical theories. You pick a text and play it book by book, answering timed four-choice questions shown in a big question box above four colored answer tiles, scoring points for speed and streaks. It works like a Kahoot-style classroom quiz, dressed in terracotta and black like Greek pottery.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#b4472c,#2a130c);--panel:light-dark(#1c1917,#3d2119);--card:light-dark(#fff,#2b211d);--ink:light-dark(#1d1512,#f5ede8);--soft:light-dark(#6b5a52,#c9b9b0);--line:rgba(255,255,255,.72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0;font-weight:700}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffd54a;outline-offset:3px}
+[hidden]{display:none!important}
+.go{background:#fff;color:#1c1917;border:0;border-radius:10px;padding:10px 20px;font-weight:600;min-height:48px}
+.ghost{background:transparent;color:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 18px;min-height:48px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+@supports not (color:light-dark(#000,#fff)){:root{--bg:#b4472c;--panel:#1c1917;--card:#fff;--ink:#1d1512;--soft:#6b5a52}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.key{display:block;width:100%;height:18px;color:var(--panel)}
+</style>
+<svg class="key" aria-hidden="true"><defs><pattern id="mk" width="36" height="18" patternUnits="userSpaceOnUse"><path d="M0 16H36M30 16V3H5V13H23V7H13" fill="none" stroke="currentColor" stroke-width="2.6"/></pattern></defs><rect width="100%" height="18" fill="url(#mk)"/></svg>
+
+<style>
+#home{padding:clamp(20px,4vw,44px) max(5vw,16px) 40px}
+.hero{max-width:1240px;margin:0 auto 24px}
+.hero h1{font-size:clamp(34px,5.4vw,52px)}
+.hero p{margin:12px 0 0;max-width:64ch;font-size:17px}
+#status{font-weight:600}
+.games{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.game{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px;align-content:start;text-align:start;background:var(--panel);color:#fff;border:0;border-radius:14px;padding:18px;min-height:128px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.3);transition:transform .15s}
+.game:hover{transform:translateY(-3px)}
+.game[disabled]{opacity:.55;cursor:wait}
+.game svg{grid-row:span 3;width:50px;height:50px;color:#f2a98f;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+.game strong{font:700 21px/1.1 Cinzel,Georgia,serif}
+.game span{color:#e3d6cf;font-size:14px}
+.game.mix{background:#fff;color:#1c1917}
+.game.mix span{color:#5d4d46}
+.game.mix svg{color:#b4472c}
+</style>
+<main id="home">
+  <header class="hero">
+    <h1>Semester review game</h1>
+    <p>Pick a text, then play it book by book. Every question has four answers and one is right. Tap a tile or press 1–4. Faster right answers score up to 1,000 points, and streaks add a bonus. <span id="status">Loading questions…</span></p>
+  </header>
+  <div class="games">
+    <button class="game" data-g="mill" disabled><svg viewBox="0 0 48 48"><path d="M5 8h26v16H17l-7 6v-6H5z"/><path d="M35 17h8v16h-4v6l-6-6H21v-5"/></svg><strong>Mill: On Liberty</strong><span>Chapters 1–2</span><span class="n"></span></button>
+    <button class="game" data-g="plato" disabled><svg viewBox="0 0 48 48"><path d="M5 42c0-11 8.5-20 19-20s19 9 19 20"/><circle cx="24" cy="12" r="5"/><path d="M24 2v2M14 12h-3M37 12h-3M17 5l2 2M31 5l-2 2"/></svg><strong>Plato: Republic</strong><span>Books I–X</span><span class="n"></span></button>
+    <button class="game" data-g="aristotle" disabled><svg viewBox="0 0 48 48"><path d="M10 14c0 16 5 28 14 28s14-12 14-28"/><circle cx="18" cy="20" r="5"/><circle cx="30" cy="20" r="5"/><path d="M10 14l6 3M38 14l-6 3M22 28l2 3 2-3z"/></svg><strong>Aristotle: Nicomachean Ethics</strong><span>Books I–VIII and X</span><span class="n"></span></button>
+    <button class="game" data-g="boethius" disabled><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><circle cx="24" cy="24" r="4"/><path d="M24 6v14M24 28v14M6 24h14M28 24h14M11 11l10 10M27 27l10 10M37 11L27 21M21 27L11 37"/></svg><strong>Boethius: Consolation of Philosophy</strong><span>Books I–V</span><span class="n"></span></button>
+    <button class="game" data-g="aquinas" disabled><svg viewBox="0 0 48 48"><path d="M24 6v34M14 42h20M8 12h32M8 12L3 26M8 12l5 14M40 12l-5 14M40 12l5 14M3 26a5 4 0 0 0 10 0zM35 26a5 4 0 0 0 10 0z"/></svg><strong>Aquinas: Law, Justice, Politics</strong><span>Summa Theologiae</span><span class="n"></span></button>
+    <button class="game" data-g="ethics" disabled><svg viewBox="0 0 48 48"><path d="M5 17L24 6l19 11zM7 42h34M11 21v17M20 21v17M28 21v17M37 21v17"/></svg><strong>Ethical theories</strong><span>Divine command, natural law, virtue theory, and the other views in the readings</span><span class="n"></span></button>
+    <button class="game mix" data-g="mix" disabled><svg viewBox="0 0 48 48"><path d="M5 14h8c9 0 13 20 22 20h8M5 34h8c3 0 6-3 8-7M27 21c2-4 5-7 8-7h8M38 9l5 5-5 5M38 29l5 5-5 5"/></svg><strong>Final mix</strong><span>30 random questions from every text</span><span class="n"></span></button>
+  </div>
+</main>
+
+<style>
+#rounds{padding:clamp(20px,4vw,44px) max(5vw,16px) 40px;max-width:1000px;margin:0 auto}
+#rounds h1{font-size:clamp(32px,5vw,48px);margin-top:16px}
+#rsub{margin:8px 0 18px;font-size:17px}
+.opts{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:18px 0 6px}
+.opts label{font-weight:600;margin-right:8px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{background:transparent;color:#fff;border:0;padding:6px 14px;min-height:44px;min-width:56px}
+.seg button[aria-pressed=true]{background:#fff;color:#1c1917;font-weight:600}
+.rl{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:8px}
+.rl button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center;text-align:start;background:var(--panel);color:#fff;border:0;border-radius:12px;padding:12px 16px;min-height:60px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}
+.rl b{font-family:Cinzel,Georgia,serif;font-size:19px}
+.rl span{grid-column:1;color:#e3d6cf;font-size:15px}
+.rl small{grid-column:2;grid-row:1/span 2;font-size:14px;color:#e3d6cf;text-align:end}
+</style>
+<main id="rounds" hidden>
+  <button class="ghost" data-act="home">All texts</button>
+  <h1 id="rtitle"></h1>
+  <p id="rsub"></p>
+  <div class="btns"><button class="go" id="playall">Play all, book by book</button></div>
+  <div class="opts">
+    <div><label id="tl">Timer</label><span class="seg" role="group" aria-labelledby="tl"><button data-t="0" aria-pressed="false">Off</button><button data-t="20" aria-pressed="false">20 s</button><button data-t="30" aria-pressed="false">30 s</button></span></div>
+    <div><label id="sl">Question order</label><span class="seg" role="group" aria-labelledby="sl"><button data-s="0" aria-pressed="false">In order</button><button data-s="1" aria-pressed="false">Shuffled</button></span></div>
+  </div>
+  <ol class="rl" id="rlist"></ol>
+</main>
+
+<style>
+#intro{min-height:calc(100% - 36px);display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:32px 16px}
+#ig{font-size:17px;margin:0}
+#ititle{font-size:clamp(40px,7vw,52px)}
+#isub{font-size:19px;margin:0;max-width:40ch}
+#icount{margin:0 0 10px;color:#f6e3da}
+</style>
+<main id="intro" hidden>
+  <p id="ig"></p>
+  <h2 id="ititle"></h2>
+  <p id="isub"></p>
+  <p id="icount"></p>
+  <div class="btns"><button class="go" id="istart">Start</button><button class="ghost" data-act="back">Change book</button></div>
+</main>
+
+<style>
+#play{min-height:calc(100% - 36px);display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:12px;padding:12px max(3vw,16px) 18px;max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:center;font-size:15px}
+.top b{font-weight:600}
+.top button{min-height:44px;padding:4px 14px}
+.qbox{background:var(--card);color:var(--ink);border-radius:16px;padding:clamp(16px,3vw,30px);min-height:clamp(100px,19vh,180px);display:grid;place-items:center;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.qbox p{margin:0;font-size:clamp(19px,2.6vw,30px);font-weight:500;line-height:1.3;max-width:46ch}
+.mid{display:flex;gap:14px;align-items:stretch}
+.ring{position:relative;width:64px;height:64px;flex:none;align-self:center}
+.ring svg{width:64px;height:64px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:22px;font-weight:600}
+#fb{flex:1}
+.fbx{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;border-radius:14px;padding:12px 16px;animation:pop .25s ease-out}
+.fbx.ok{background:#3f6d12}
+.fbx.no{background:var(--panel)}
+.fbx>div{flex:1 1 300px}
+.fbx p{margin:2px 0}
+.fbx .h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:21px}
+.fbx .h svg{width:26px;height:26px}
+.fbx .h span{font-size:16px;font-weight:600;background:rgba(255,255,255,.18);border-radius:8px;padding:1px 9px}
+.fbx .ans{font-weight:600;color:#ffd9cf}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(78px,1fr);gap:12px}
+.tile{position:relative;display:flex;align-items:center;gap:14px;text-align:start;border:0;border-radius:14px;padding:16px 44px 16px 18px;min-height:78px;font-size:clamp(16px,1.9vw,20px);font-weight:600;line-height:1.28;color:#fff;box-shadow:inset 0 -6px 0 rgba(0,0,0,.28);transition:opacity .2s,transform .15s}
+.tile:hover:not([aria-disabled]){transform:translateY(-2px)}
+.tile>svg{flex:none;width:30px;height:30px}
+.tile kbd{position:absolute;top:8px;right:10px;font:600 13px Lexend,sans-serif;opacity:.75}
+.tile .mk{position:absolute;right:10px;bottom:10px;width:26px;height:26px}
+.c0{background:#1c1917;outline:2px solid rgba(255,255,255,.14);outline-offset:-2px}
+.c1{background:#1d5fc4}
+.c2{background:#fff;color:#1c1917}
+.c3{background:#55741b}
+.tile.dim{opacity:.28}
+.tile.right{transform:scale(1.02)}
+.tile[aria-disabled]{cursor:default}
+@media(max-width:640px){.tiles{grid-template-columns:minmax(0,1fr);grid-auto-rows:minmax(60px,auto)}.tile{min-height:60px;padding:12px 40px 12px 14px}.qbox{min-height:0}}
+</style>
+<main id="play" hidden>
+  <div class="top"><b id="where"></b><span id="count"></span><b id="score"></b><button class="ghost" data-act="quit">Quit</button></div>
+  <div class="qbox"><p id="qtext"></p></div>
+  <div class="mid">
+    <div class="ring" id="ring"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" stroke="rgba(255,255,255,.25)"/><circle id="arc" cx="32" cy="32" r="26" stroke="#fff" stroke-dasharray="163.36" stroke-dashoffset="0" stroke-linecap="round"/></svg><b id="secs"></b></div>
+    <div id="fb" aria-live="polite"></div>
+  </div>
+  <div class="tiles" id="tiles"></div>
+</main>
+
+<style>
+#done{padding:clamp(20px,4vw,44px) max(5vw,16px) 48px;max-width:1000px;margin:0 auto}
+#dtitle{font-size:clamp(32px,5vw,48px)}
+#dsub{margin:8px 0 0;font-size:17px}
+.big{display:flex;flex-wrap:wrap;gap:14px 36px;margin:20px 0 22px}
+.big p{margin:0;font-size:15px}
+.big b{display:block;font:700 clamp(32px,5vw,46px)/1.1 Cinzel,Georgia,serif}
+.bars{margin:0 0 22px}
+.bar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.bar i{display:block;height:16px;background:rgba(255,255,255,.22);border-radius:8px;overflow:hidden}
+.bar s{display:block;height:100%;background:#fff;border-radius:8px}
+#done h3{font-size:24px;margin:28px 0 8px}
+.ml{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ml li{background:var(--card);color:var(--ink);border-radius:12px;padding:14px 16px}
+.ml p{margin:3px 0}
+.ml .q{font-weight:600}
+.ml .y{color:light-dark(#a3261c,#ff9d90)}
+.ml .k{color:light-dark(#3b6512,#b5dc7a)}
+.ml .e{color:var(--soft)}
+</style>
+<main id="done" hidden>
+  <h2 id="dtitle"></h2>
+  <p id="dsub"></p>
+  <div class="big" id="big"></div>
+  <div class="bars" id="bars"></div>
+  <div class="btns" id="dbtns"></div>
+  <h3 id="mhead"></h3>
+  <ol class="ml" id="mlist"></ol>
+</main>
+
+<svg class="key" aria-hidden="true"><rect width="100%" height="18" fill="url(#mk)"/></svg>
+
+<script>
+{
+const META = [{"id":"mill","title":"Mill: On Liberty","sub":"Chapters 1–2","rounds":[{"t":"Chapter 1","s":"Introductory: the harm principle","n":9},{"t":"Chapter 2","s":"Liberty of thought and discussion","n":14}]},{"id":"plato","title":"Plato: Republic","sub":"Books I–X","rounds":[{"t":"Book I","s":"Three definitions of justice","n":9},{"t":"Book II","s":"The challenge and the first city","n":7},{"t":"Book III","s":"Education, the noble lie, the guardians' life","n":5},{"t":"Book IV","s":"Four virtues; three parts of the soul","n":10},{"t":"Book V","s":"Philosopher-kings; knowledge and opinion","n":5},{"t":"Book VI","s":"The good, the sun, the divided line","n":6},{"t":"Book VII","s":"The cave and the philosopher's return","n":8},{"t":"Book VIII","s":"How regimes decline","n":11},{"t":"Book IX","s":"The tyrant and three proofs","n":6},{"t":"Book X","s":"Poetry, immortality, the myth of Er","n":8}]},{"id":"aristotle","title":"Aristotle: Nicomachean Ethics","sub":"Books I–VIII and X","rounds":[{"t":"Book I","s":"The good and happiness","n":9},{"t":"Book II","s":"Virtue of character and the mean","n":9},{"t":"Book III","s":"Voluntary action, decision, courage, temperance","n":9},{"t":"Book IV","s":"The other virtues of character","n":4},{"t":"Book V","s":"Justice","n":8},{"t":"Book VI","s":"Virtues of thought","n":8},{"t":"Book VII","s":"Incontinence (chapters 1–5)","n":8},{"t":"Book VIII","s":"Friendship","n":11},{"t":"Book X","s":"Pleasure, contemplation, law","n":7}]},{"id":"boethius","title":"Boethius: The Consolation of Philosophy","sub":"Books I–V","rounds":[{"t":"Book I","s":"The diagnosis","n":9},{"t":"Book II","s":"Fortune","n":10},{"t":"Book III","s":"True happiness","n":12},{"t":"Book IV","s":"Evil, providence, and fate","n":13},{"t":"Book V","s":"Chance, free will, foreknowledge","n":12}]},{"id":"aquinas","title":"Aquinas: Law, Justice, Politics","sub":"Summa Theologiae","rounds":[{"t":"What law is","s":"Q.90–92","n":12},{"t":"Natural law","s":"Q.94","n":10},{"t":"Human law","s":"Q.95–96","n":15},{"t":"Right and justice","s":"Q.57, 58, 61","n":11},{"t":"Property, trade, interest","s":"Q.66, 77, 78","n":12},{"t":"War, killing, obedience","s":"Q.40, 64, 104, 42","n":13},{"t":"Unbelief and heresy","s":"Q.10–11","n":8}]},{"id":"ethics","title":"Ethical theories","sub":"Divine command, natural law, virtue theory, and the other views in the readings","rounds":[{"t":"Divine command theory","s":"Right because God commands it","n":6},{"t":"Natural law","s":"Morality built into human nature","n":6},{"t":"Virtue theory","s":"Character and a flourishing life","n":6},{"t":"Other views in the readings","s":"Utility, social contract, might makes right, natural vs. legal justice","n":11}]}];
+const SVGA = 'viewBox="0 0 24 24" aria-hidden="true"';
+const TILE = [
+  `<svg ${SVGA}><circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M19.4 4.6l-2.1 2.1M6.7 17.3l-2.1 2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+  `<svg ${SVGA}><path d="M1.5 9.5c2.6 0 2.6-4 5.2-4s2.6 4 5.3 4 2.6-4 5.2-4 2.6 4 5.3 4M1.5 17c2.6 0 2.6-4 5.2-4s2.6 4 5.3 4 2.6-4 5.2-4 2.6 4 5.3 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  `<svg ${SVGA}><path d="M4 3h16v3H4zM7 7.5h10v10H7zM3.5 19h17v2.5h-17z" fill="currentColor"/><path d="M10 8v9M14 8v9" stroke="#fff" stroke-width="1.3"/></svg>`,
+  `<svg ${SVGA}><path d="M3 21C3 10 10 3 21 3c0 11-7 18-18 18z" fill="currentColor"/><path d="M4 20L15 9" stroke="#55741b" stroke-width="1.6" stroke-linecap="round"/></svg>`
+];
+const OK = `<svg class="mk" ${SVGA}><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M6.5 12.5l3.5 3.5 7.5-8" fill="none" stroke="#3f6d12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const NO = `<svg class="mk" ${SVGA}><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M7.5 7.5l9 9M16.5 7.5l-9 9" stroke="#b3261e" stroke-width="3" stroke-linecap="round"/></svg>`;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('srg-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('srg-' + k, JSON.stringify(v)); } catch (e) {} }
+};
+let Q = null, tick = null;
+let S = { view: 'home', set: store.get('set', { timer: 30, shuffle: false }) };
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gm = id => META.find(g => g.id === id);
+const idsFor = (gid, ri) => Q.reduce((o, q, i) => (q.g === gid && q.r === ri && o.push(i), o), []);
+const fmt = n => n.toLocaleString('en-US');
+
+function show(v) {
+  S.view = v;
+  for (const id of ['home', 'rounds', 'intro', 'play', 'done']) $('#' + id).hidden = id !== v;
+  if (v !== 'play') clearInterval(tick);
+  window.scrollTo(0, 0);
+}
+
+function home() {
+  for (const g of META) {
+    const n = g.rounds.reduce((s, r) => s + r.n, 0), best = store.get('best-' + g.id, null);
+    const el = document.querySelector(`[data-g="${g.id}"] .n`);
+    if (el) el.textContent = `${g.rounds.length} ${g.rounds.length === 1 ? 'round' : 'rounds'} · ${n} questions` + (best ? ` · best ${fmt(best)}` : '');
+  }
+  const mb = store.get('best-mix', null);
+  $('[data-g="mix"] .n').textContent = mb ? `Best ${fmt(mb)}` : '';
+  show('home');
+}
+
+function syncSet() {
+  for (const b of document.querySelectorAll('[data-t]')) b.setAttribute('aria-pressed', String(+b.dataset.t === S.set.timer));
+  for (const b of document.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', String((b.dataset.s === '1') === S.set.shuffle));
+  store.set('set', S.set);
+}
+
+function rounds(gid) {
+  S.gid = gid;
+  const g = gm(gid);
+  $('#rtitle').textContent = g.title;
+  $('#rsub').textContent = `${g.sub}. Play every book in order, or tap one book to play just that round.`;
+  $('#rlist').innerHTML = g.rounds.map((r, i) => {
+    const b = store.get(`acc-${gid}-${i}`, null);
+    return `<li><button data-r="${i}"><b>${esc(r.t)}</b><span>${esc(r.s)}</span><small>${r.n} questions${b != null ? `<br>best ${b}%` : ''}</small></button></li>`;
+  }).join('');
+  syncSet();
+  show('rounds');
+}
+
+function planGame(gid, only) {
+  const g = gm(gid), idx = only == null ? g.rounds.map((_, i) => i) : [only];
+  return { kind: 'game', gid, title: g.title, rounds: idx.map(i => ({ t: g.rounds[i].t, s: g.rounds[i].s, ri: i, ids: idsFor(gid, i) })) };
+}
+function planMix() {
+  return { kind: 'mix', gid: 'mix', title: 'Final mix', rounds: [{ t: 'Final mix', s: '30 random questions from every text', ri: null, ids: shuffle(Q.map((_, i) => i)).slice(0, 30) }] };
+}
+
+function begin(plan) { S.plan = plan; S.k = 0; S.score = 0; S.streak = 0; S.log = []; intro(); }
+
+function intro() {
+  const r = S.plan.rounds[S.k], many = S.plan.rounds.length > 1;
+  $('#ig').textContent = S.plan.title;
+  $('#ititle').textContent = r.t;
+  $('#isub').textContent = r.s;
+  $('#icount').textContent = `${r.ids.length} questions` + (many ? ` · round ${S.k + 1} of ${S.plan.rounds.length}` : '') + (S.set.timer ? ` · ${S.set.timer} seconds each` : ' · no timer');
+  $('[data-act="back"]').textContent = S.plan.kind === 'game' ? 'Change book' : 'Home';
+  show('intro');
+  $('#istart').focus();
+}
+
+function startRound() {
+  const r = S.plan.rounds[S.k];
+  S.order = S.set.shuffle || S.plan.kind !== 'game' ? shuffle(r.ids) : r.ids.slice();
+  S.qi = 0; S.rlog = []; S.rscore = 0;
+  ask();
+}
+
+function ask() {
+  if (S.qi >= S.order.length) return roundEnd();
+  const id = S.order[S.qi], q = Q[id], opts = shuffle([q.a, ...q.w]);
+  S.cur = { id, opts, ci: opts.indexOf(q.a), pick: null, done: false, left: S.set.timer };
+  show('play');
+  drawQ();
+  runTimer();
+}
+
+function runTimer() {
+  clearInterval(tick);
+  const lim = S.set.timer, C = 163.36;
+  $('#ring').hidden = !lim || S.cur.done;
+  if (!lim || S.cur.done) return;
+  const t0 = performance.now() - (lim - S.cur.left) * 1000;
+  const upd = () => {
+    const left = Math.max(0, lim - (performance.now() - t0) / 1000);
+    S.cur.left = left;
+    $('#secs').textContent = Math.ceil(left);
+    $('#arc').style.strokeDashoffset = C * (1 - left / lim);
+    $('#arc').style.stroke = left <= 5 ? '#ffd54a' : '#fff';
+    if (left <= 0) pick(-1);
+  };
+  upd();
+  tick = setInterval(upd, 100);
+}
+
+function pick(i) {
+  const c = S.cur;
+  if (!c || c.done) return;
+  clearInterval(tick);
+  c.done = true; c.pick = i; c.ok = i === c.ci; c.pts = 0; c.bonus = 0;
+  if (c.ok) {
+    S.streak++;
+    const lim = S.set.timer;
+    c.pts = lim ? Math.round(1000 * (1 - (lim - c.left) / lim / 2)) : 1000;
+    c.bonus = Math.min(S.streak - 1, 5) * 100;
+    c.pts += c.bonus;
+  } else S.streak = 0;
+  S.score += c.pts; S.rscore += c.pts;
+  const rec = { id: c.id, ok: c.ok, pts: c.pts, your: i >= 0 ? c.opts[i] : null };
+  S.rlog.push(rec); S.log.push(rec);
+  drawQ();
+  const nb = $('#next');
+  if (nb) nb.focus({ preventScroll: true });
+}
+
+function drawQ() {
+  const c = S.cur, q = Q[c.id], r = S.plan.rounds[S.k];
+  $('#where').textContent = S.plan.kind === 'game' ? `${S.plan.title} · ${r.t}` : r.t;
+  $('#count').textContent = `Question ${S.qi + 1} of ${S.order.length}`;
+  $('#score').textContent = `Score ${fmt(S.score)}` + (S.streak > 1 ? ` · streak ${S.streak}` : '');
+  $('#qtext').textContent = q.q;
+  $('#tiles').innerHTML = c.opts.map((o, i) => {
+    let cls = 'tile c' + i, mk = '';
+    if (c.done) {
+      if (i === c.ci) { cls += ' right'; mk = OK; }
+      else if (i === c.pick) { cls += ' wrong'; mk = NO; }
+      else cls += ' dim';
+    }
+    return `<button class="${cls}" data-i="${i}"${c.done ? ' aria-disabled="true"' : ''} aria-label="Answer ${i + 1}: ${esc(o)}">${TILE[i]}<span>${esc(o)}</span>${c.done ? mk : `<kbd>${i + 1}</kbd>`}</button>`;
+  }).join('');
+  const fb = $('#fb');
+  $('#ring').hidden = !S.set.timer || c.done;
+  if (!c.done) { fb.className = ''; fb.innerHTML = ''; return; }
+  const head = c.ok ? 'Correct' : c.pick < 0 ? 'Time’s up' : 'Not quite';
+  const last = S.qi + 1 >= S.order.length;
+  fb.className = 'fbx ' + (c.ok ? 'ok' : 'no');
+  fb.innerHTML = `<div><p class="h">${(c.ok ? OK : NO).replace('class="mk" ', '')}<b>${head}</b>${c.ok ? `<span>+${fmt(c.pts)}</span>` : ''}${c.bonus ? `<span>streak bonus +${c.bonus}</span>` : ''}</p>${c.ok ? '' : `<p class="ans">Answer: ${esc(q.a)}</p>`}<p>${esc(q.e)}</p></div><button class="go" id="next">${last ? 'See results' : 'Next question'}</button>`;
+}
+
+function next() { if (S.cur && S.cur.done) { S.qi++; ask(); } }
+
+function roundEnd() {
+  clearInterval(tick);
+  S.cur = null;
+  const p = S.plan, r = p.rounds[S.k], n = S.rlog.length, ok = S.rlog.filter(x => x.ok).length;
+  const acc = n ? Math.round(ok / n * 100) : 0, last = S.k + 1 >= p.rounds.length, many = p.rounds.length > 1;
+  r.acc = acc; r.ok = ok; r.n = n; r.score = S.rscore; r.miss = S.rlog.filter(x => !x.ok);
+  if (p.kind === 'game') { const k = `acc-${p.gid}-${r.ri}`; if (acc > store.get(k, -1)) store.set(k, acc); }
+  let best = null;
+  if (last && (p.kind === 'mix' || (p.kind === 'game' && many))) {
+    const k = 'best-' + p.gid; best = store.get(k, 0);
+    if (S.score > best) { store.set(k, S.score); best = S.score; }
+  }
+  const allMiss = [...new Set(S.log.filter(x => !x.ok).map(x => x.id))];
+  $('#dtitle').textContent = last && many ? 'All rounds done' : `${r.t} complete`;
+  $('#dsub').textContent = last && many ? `${p.title} · all ${p.rounds.length} rounds` : (p.kind === 'game' ? p.title : r.s);
+  const tot = p.rounds.reduce((s, x) => s + (x.n || 0), 0), totOk = p.rounds.reduce((s, x) => s + (x.ok || 0), 0);
+  $('#big').innerHTML = (last && many
+    ? [['Total score', fmt(S.score)], ['Correct', `${totOk} / ${tot}`], ['Accuracy', `${tot ? Math.round(totOk / tot * 100) : 0}%`], ['Best total', fmt(best || S.score)]]
+    : [['Round score', fmt(S.rscore)], ['Correct', `${ok} / ${n}`], ['Accuracy', `${acc}%`]].concat(many ? [['Total so far', fmt(S.score)]] : best != null ? [['Best', fmt(best)]] : []))
+    .map(([l, v]) => `<p>${l}<b>${v}</b></p>`).join('');
+  $('#bars').innerHTML = last && many ? p.rounds.map(x => `<div class="bar"><span>${esc(x.t)}</span><i><s style="width:${x.acc}%"></s></i><span>${x.acc}%</span></div>`).join('') : '';
+  const b = [];
+  if (!last) b.push(`<button class="go" data-act="nextround">Next: ${esc(p.rounds[S.k + 1].t)}</button>`);
+  if (last && allMiss.length) b.push(`<button class="go" data-act="missed">Retry ${allMiss.length} missed</button>`);
+  if (!(last && many)) b.push(`<button class="ghost" data-act="retry">Replay ${esc(r.t)}</button>`);
+  if (last && many) b.push(`<button class="ghost" data-act="again">Play all again</button>`);
+  if (p.kind === 'game') b.push(`<button class="ghost" data-act="books">Choose a book</button>`);
+  b.push(`<button class="ghost" data-act="home">All texts</button>`);
+  $('#dbtns').innerHTML = b.join('');
+  const miss = last && many ? p.rounds.flatMap(x => x.miss || []) : r.miss;
+  $('#mhead').textContent = miss.length ? (last && many ? 'Everything you missed' : 'What you missed') : 'Perfect: nothing to review';
+  $('#mlist').innerHTML = miss.map(x => {
+    const q = Q[x.id];
+    return `<li><p class="q">${esc(q.q)}</p><p class="y">${x.your == null ? 'Time ran out' : 'You said: ' + esc(x.your)}</p><p class="k">Answer: ${esc(q.a)}</p><p class="e">${esc(q.e)}</p></li>`;
+  }).join('');
+  S.view = 'done';
+  show('done');
+}
+
+function act(a) {
+  const p = S.plan;
+  if (a === 'home') return home();
+  if (a === 'books') return rounds(p ? p.gid : S.gid);
+  if (a === 'back') return p && p.kind === 'game' ? rounds(p.gid) : home();
+  if (a === 'quit') { clearInterval(tick); return p && p.kind === 'game' ? rounds(p.gid) : home(); }
+  if (a === 'nextround') { S.k++; return intro(); }
+  if (a === 'retry') { const r = p.rounds[S.k]; return begin(p.kind === 'game' ? planGame(p.gid, r.ri) : { ...p, rounds: [{ t: r.t, s: r.s, ri: r.ri, ids: r.ids }] }); }
+  if (a === 'again') return begin(p.kind === 'game' ? planGame(p.gid) : planMix());
+  if (a === 'missed') {
+    const ids = [...new Set(S.log.filter(x => !x.ok).map(x => x.id))];
+    return begin({ kind: 'missed', gid: p.gid, title: p.title, rounds: [{ t: 'Missed questions', s: 'Another try at the ones you got wrong', ri: null, ids }] });
+  }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (!t) return;
+  if (t.dataset.act) return act(t.dataset.act);
+  if (t.dataset.g) return t.dataset.g === 'mix' ? begin(planMix()) : rounds(t.dataset.g);
+  if (t.dataset.r != null) return begin(planGame(S.gid, +t.dataset.r));
+  if (t.dataset.t != null) { S.set.timer = +t.dataset.t; return syncSet(); }
+  if (t.dataset.s != null) { S.set.shuffle = t.dataset.s === '1'; return syncSet(); }
+  if (t.id === 'playall') return begin(planGame(S.gid));
+  if (t.id === 'istart') return startRound();
+  if (t.id === 'next') return next();
+  if (t.dataset.i != null && S.view === 'play') return pick(+t.dataset.i);
+});
+
+document.addEventListener('keydown', e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || S.view !== 'play' || !S.cur) return;
+  const k = e.key.toLowerCase();
+  if (!S.cur.done) {
+    const i = k.length === 1 ? '1234'.indexOf(k) : -1, j = k.length === 1 ? 'abcd'.indexOf(k) : -1;
+    if (i >= 0 || j >= 0) { e.preventDefault(); pick(i >= 0 ? i : j); }
+  } else if (k === 'arrowright' || ((k === 'enter' || k === ' ') && !(document.activeElement && document.activeElement.tagName === 'BUTTON'))) {
+    e.preventDefault(); next();
+  }
+});
+
+function ready() {
+  for (const b of document.querySelectorAll('.game')) b.disabled = false;
+  $('#status').textContent = `${Q.length} questions ready.`;
+}
+
+function start(data) {
+  window.claude?.hot?.snapshot?.(() => S);
+  fetch('questions.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(list => {
+    Q = list;
+    ready();
+    if (data && data.view && data.view !== 'home') {
+      S = Object.assign(S, data);
+      try {
+        if (S.view === 'rounds') return rounds(S.gid);
+        if (S.view === 'intro' && S.plan) return intro();
+        if (S.view === 'play' && S.plan && S.cur) { show('play'); drawQ(); return runTimer(); }
+        if (S.view === 'done' && S.plan) return roundEnd();
+      } catch (err) { /* fall through to home */ }
+    }
+    home();
+  }).catch(() => { $('#status').textContent = 'The questions did not load. Reload the page to try again.'; });
+}
+
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
